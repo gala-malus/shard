@@ -1,0 +1,18 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Tests
+        run: node --test tests/*.test.mjs
+      - name: No network calls in shipped code
+        run: |
+          if grep -nE 'fetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon' crypto.js format.js; then
+            echo "::error::network call found in crypto core — the no-network guarantee is broken"
+            exit 1
+          fi
+          echo "no-network gate: clean"
