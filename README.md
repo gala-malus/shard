@@ -2,9 +2,9 @@
 
 Client-side secret splitting. A secret — a wallet seed, a password-manager recovery key, a safe combination — becomes shares. Any threshold of them rebuilds it; fewer reveal nothing. Everything happens in your browser. No server, no account, no analytics that can see you.
 
-**Status: M1 — crypto core.** The web UI is not built yet. What exists today is the splitting math and the share format, with tests.
+**Status: launch slice shipped** — wallet + text modes live at https://shard.cideworks.com. File mode, deploy attestations and hardware-key mode follow (see the ADRs).
 
-## What it will do
+## What it does
 
 - **Wallet mode** — standard SLIP-39 shares, readable by Trezor, Electrum, Sparrow, BlueWallet. Not locked to this tool.
 - **Text mode** — any typed secret, split into grouped-hex shares with a checksum, printed with a QR code.
