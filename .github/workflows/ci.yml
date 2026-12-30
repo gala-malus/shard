@@ -17,12 +17,18 @@ jobs:
           test -s offline.html
       - name: No network calls in shipped code
         run: |
-          # the single sanctioned network request is the count-only mode event
-          # in counter.js (ADR 2026-12-29); nowhere else is allowed.
-          if grep -nE 'fetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon' crypto.js format.js slip39.js bip39.js app.js sw.js tools/qrcodegen.js; then
-            echo "::error::network call found outside counter.js — the no-network guarantee is broken"
+          # Two sanctioned network uses, nothing else:
+          # 1. counter.js — exactly one fetch: the count-only {mode, week} event (ADR 2026-12-29)
+          # 2. sw.js — exactly one fetch: same-origin cache fill (fetch(e.request)),
+          #    the mechanism that makes the tool work offline. It must never
+          #    contain any other fetch call or cross-origin URL.
+          if grep -nE 'fetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon' crypto.js format.js slip39.js bip39.js app.js tools/qrcodegen.js; then
+            echo "::error::network call found outside counter.js/sw.js — the no-network guarantee is broken"
             exit 1
           fi
-          count=$(grep -cE 'fetch\(' counter.js || true)
-          test "$count" -eq 1 || { echo "::error::counter.js must contain exactly one fetch call"; exit 1; }
-          echo "no-network gate: clean (1 sanctioned counter fetch)"
+          c=$(grep -cE 'fetch\(' counter.js || true)
+          test "$c" -eq 1 || { echo "::error::counter.js must contain exactly one fetch call"; exit 1; }
+          swf=$(grep -cE 'fetch\(' sw.js || true)
+          test "$swf" -eq 1 || { echo "::error::sw.js must contain exactly one fetch call"; exit 1; }
+          grep -q 'fetch(e\.request)' sw.js || { echo "::error::sw.js fetch must be the same-origin cache fill"; exit 1; }
+          echo "no-network gate: clean (1 counter fetch + 1 same-origin cache fill)"
