@@ -1,0 +1,38 @@
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Tests (gate the deploy)
+        run: node --test tests/*.test.mjs
+      - name: Build offline single-file version
+        run: |
+          node tests/make-wordlist.mjs
+          node tests/make-wordlist-bip39.mjs
+          node tools/make-offline.mjs
+      - name: Record deployment hashes
+        run: |
+          FILES="crypto.js format.js slip39.js bip39.js app.js counter.js offline.html"
+          for f in $FILES; do shasum -a 256 "$f"; done | tee hashes.txt
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
