@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'">
+  <title>Verify Shard — trust it yourself</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Verify Shard</h1>
+    <p class="tagline">Don't trust this page. Trust what you can check yourself.</p>
+  </header>
+  <main class="screen">
+    <h2>What this tool sends over the network</h2>
+    <p><strong>Exactly one thing:</strong> when you choose Split or Recover and a mode, the tool sends <code>{mode, week}</code> — which mode you picked and the current week number — to an aggregate counter. No IP, no user agent, no cookies, no identifier, nothing per-user. That is all it sends, and it can never be connected to what you type. Everything else happens inside your browser.</p>
+    <p>Check it yourself: open DevTools → Network, reload, use the tool, and watch the requests. Or disconnect your network after the page loads — the tool keeps working.</p>
+
+    <h2>What ships is what you read</h2>
+    <p>This site has no build step and no minification: the files served here are the files in the public repository, hand-written and reviewable. Hash of the current deployment:</p>
+    <pre id="bundle-hash">computing…</pre>
+    <p>Verify it yourself:</p>
+    <pre>curl -s https://&lt;this-host&gt;/app.js | shasum -a 256</pre>
+    <p>Compare against the release notes at <a href="https://github.com/gala-malus/shard/releases">github.com/gala-malus/shard/releases</a>, or clone the repo and read the code.</p>
+
+    <h2>Standard formats only</h2>
+    <p>Wallet shares are ordinary <a href="https://github.com/satoshilabs/slips/blob/master/slip-0039.md">SLIP-39</a>, validated in CI against all official test vectors and cross-checked against Trezor's reference decoder. If this site disappears, your shares still work with any SLIP-39 wallet. Hex shares follow a published format re-implementable in about a hundred lines.</p>
+
+    <h2>Known limits (stated plainly)</h2>
+    <ul>
+      <li>A wrong passphrase produces a wrong secret <em>with no error</em> — that's how SLIP-39 works.</li>
+      <li>Shards of physical combinations (safes, dials) protect you through the threshold, not through the secret's strength: a found share alone is useless, but still keep slips safe.</li>
+      <li>No independent security review yet. The code is public and small; review it or watch the issues.</li>
+    </ul>
+  </main>
+  <footer><p><a href="index.html">← back to Shard</a></p></footer>
+  <script type="module" src="app.js"></script>
+  <script>
+    // compute the page-asset hash client-side for the exact bytes this browser received
+    async function showHash() {
+      try {
+        const files = ["crypto.js", "format.js", "slip39.js", "bip39.js", "app.js", "counter.js"];
+        let combined = "";
+        for (const f of files) {
+          const buf = await (await fetch(f)).arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          const hex = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)))
+            .map(b => b.toString(16).padStart(2, "0")).join("");
+          combined += `${hex}  ${f}\n`;
+        }
+        document.getElementById("bundle-hash").textContent = combined;
+      } catch (e) {
+        document.getElementById("bundle-hash").textContent = "hash computation unavailable offline";
+      }
+    }
+    showHash();
+  </script>
+</body>
+</html>

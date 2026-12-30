@@ -32,25 +32,27 @@ function polyEval(coeffs, x) {
   return y;
 }
 
-// Lagrange interpolation at x = 0 over points [{x, y: Uint8Array}].
-// Returns the secret bytes. All shares must have equal length.
-function interpolateAtZero(points) {
+// Lagrange interpolation over points [{x, y: Uint8Array}] evaluated at `atX`.
+// Works for any x in 1..255 (0 is the secret; 254/255 are SLIP-39's digest/secret indices).
+// All points must have equal y length.
+function interpolate(points, atX) {
   const len = points[0].y.length;
-  const secret = new Uint8Array(len);
+  const out = new Uint8Array(len);
   for (let byte = 0; byte < len; byte++) {
     let acc = 0;
     for (let i = 0; i < points.length; i++) {
+      if (points[i].x === atX) { acc = points[i].y[byte]; break; }
       let num = 1, den = 1;
       for (let j = 0; j < points.length; j++) {
         if (i === j) continue;
-        num = gfMul(num, points[j].x);                 // (0 - x_j) == x_j in GF(2^8)
-        den = gfMul(den, points[i].x ^ points[j].x);   // (x_i - x_j)
+        num = gfMul(num, points[j].x ^ atX);            // (atX - x_j)
+        den = gfMul(den, points[i].x ^ points[j].x);    // (x_i - x_j)
       }
       acc ^= gfMul(points[i].y[byte], gfDiv(num, den));
     }
-    secret[byte] = acc;
+    out[byte] = acc;
   }
-  return secret;
+  return out;
 }
 
 function randomBytes(n) {
@@ -97,7 +99,7 @@ function combine(shares) {
     seen.add(s.index);
     return { x: s.index, y: s.data };
   });
-  return interpolateAtZero(points);
+  return interpolate(points, 0);
 }
 
-export { gfMul, gfDiv, split, combine };
+export { gfMul, gfDiv, split, combine, interpolate };

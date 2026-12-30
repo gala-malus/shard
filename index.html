@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'">
+  <title>Shard — split a secret, lose one share, keep everything</title>
+  <meta name="description" content="Client-side secret splitting: split a wallet seed or any secret into shares. Any threshold rebuilds it; fewer reveal nothing. No server, no accounts.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Shard</h1>
+    <p class="tagline">Split a secret into shares. Any threshold rebuilds it; fewer reveal nothing. Everything happens in this browser — nothing is sent anywhere.</p>
+  </header>
+
+  <main>
+    <section id="home" class="screen">
+      <div class="paths">
+        <button id="go-split" class="big-path">
+          <strong>Split</strong>
+          <span>Turn a secret into shares</span>
+        </button>
+        <button id="go-recover" class="big-path">
+          <strong>Recover</strong>
+          <span>Combine shares back into the secret</span>
+        </button>
+      </div>
+      <p class="note">Works offline once loaded. <a href="verify.html">Verify this site</a> before you paste anything valuable.</p>
+    </section>
+
+    <!-- SPLIT -->
+    <section id="split" class="screen hidden">
+      <button class="back" data-back>← Back</button>
+      <h2>Split a secret</h2>
+
+      <div class="field">
+        <label>What kind of secret?</label>
+        <div class="mode-toggle">
+          <button id="mode-wallet" class="mode active" data-mode="wallet">Wallet seed phrase</button>
+          <button id="mode-text" class="mode" data-mode="text">Any text secret</button>
+        </div>
+        <p id="mode-help" class="note">Your 12–24 word BIP-39 seed phrase. It will be split into standard SLIP-39 shares that Trezor, Electrum, Sparrow and BlueWallet can read directly.</p>
+      </div>
+
+      <div class="field" id="secret-field">
+        <label for="secret">Your secret</label>
+        <textarea id="secret" rows="4" autocomplete="off" spellcheck="false" placeholder="Paste or type your secret. It never leaves this browser."></textarea>
+        <p id="secret-error" class="error hidden"></p>
+      </div>
+
+      <div class="field" id="passphrase-field">
+        <label for="passphrase">Passphrase (optional)</label>
+        <input id="passphrase" type="password" autocomplete="off">
+        <p class="note" id="passphrase-note">Protects your shares. <strong>A wrong passphrase produces a wrong secret with no error</strong> — write it down with the shares, or on each slip.</p>
+      </div>
+
+      <div class="field">
+        <label for="threshold">How many of the shares are needed to rebuild it?</label>
+        <div class="threshold-row">
+          <select id="threshold"></select>
+          <span>of</span>
+          <select id="sharecount"></select>
+        </div>
+        <p id="threshold-help" class="note"></p>
+      </div>
+
+      <button id="do-split" class="primary">Split it</button>
+
+      <div id="split-result" class="hidden">
+        <h3>Your shares</h3>
+        <p class="note">Print each slip and store the copies in different places. Each slip alone reveals nothing.</p>
+        <div id="slips"></div>
+        <button id="print-slips" class="primary">Print all slips</button>
+        <button id="clear-split" class="secondary">Done — clear everything</button>
+      </div>
+    </section>
+
+    <!-- RECOVER -->
+    <section id="recover" class="screen hidden">
+      <button class="back" data-back>← Back</button>
+      <h2>Recover a secret</h2>
+
+      <div class="field">
+        <label>What kind of shares do you have?</label>
+        <div class="mode-toggle">
+          <button id="rmode-wallet" class="mode active" data-mode="wallet">SLIP-39 words (wallet)</button>
+          <button id="rmode-text" class="mode" data-mode="text">Shard hex shares</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="shares-input" id="shares-label">Paste the shares, one per line</label>
+        <textarea id="shares-input" rows="5" autocomplete="off" spellcheck="false"></textarea>
+      </div>
+
+      <div class="field" id="recover-passphrase-field">
+        <label for="recover-passphrase">Passphrase</label>
+        <input id="recover-passphrase" type="password" autocomplete="off">
+        <p class="note">The passphrase used when the secret was split. A wrong passphrase gives a wrong secret with no error.</p>
+      </div>
+
+      <button id="do-recover" class="primary">Recover</button>
+      <p id="recover-error" class="error hidden"></p>
+
+      <div id="recover-result" class="hidden">
+        <h3>Your secret</h3>
+        <pre id="recovered-secret"></pre>
+        <p class="note" id="recover-note"></p>
+        <button id="copy-secret" class="primary">Copy</button>
+        <button id="clear-recover" class="secondary">Done — clear everything</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Open source, no backend: <a href="https://github.com/gala-malus/shard">github.com/gala-malus/shard</a> · <a href="verify.html">verify this site</a></p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

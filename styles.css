@@ -1,0 +1,91 @@
+/* Shard — cheerful, simple, Apple-style clarity. */
+:root {
+  --bg: #faf9f7;
+  --card: #ffffff;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --accent: #0a7d4f;
+  --accent-soft: #e7f4ee;
+  --danger: #c0392b;
+  --border: #e5e3df;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+header { text-align: center; padding: 2.5rem 1rem 1rem; }
+h1 { margin: 0; font-size: 2.2rem; letter-spacing: -0.02em; }
+.tagline { color: var(--muted); max-width: 38em; margin: 0.5rem auto 0; }
+main { max-width: 40em; margin: 0 auto; padding: 1rem; }
+footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 2rem 0 3rem; }
+a { color: var(--accent); }
+
+.paths { display: flex; gap: 1rem; margin: 2rem 0 1rem; }
+.big-path {
+  flex: 1; padding: 1.4rem; border: 1.5px solid var(--border); border-radius: 14px;
+  background: var(--card); cursor: pointer; text-align: left; font: inherit; color: inherit;
+  display: flex; flex-direction: column; gap: 0.25rem;
+  transition: border-color .15s, transform .1s;
+}
+.big-path:hover { border-color: var(--accent); }
+.big-path:active { transform: scale(0.98); }
+.big-path strong { font-size: 1.35rem; }
+.big-path span { color: var(--muted); }
+
+.screen { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 1.5rem; }
+.hidden { display: none !important; }
+.back { background: none; border: none; color: var(--accent); cursor: pointer; font: inherit; padding: 0; margin-bottom: 0.75rem; }
+
+.field { margin: 1.1rem 0; }
+.field > label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+textarea, input[type="password"] {
+  width: 100%; padding: 0.6rem 0.75rem; font: inherit;
+  border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg);
+}
+textarea:focus, input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+.mode-toggle { display: flex; gap: 0.5rem; }
+.mode { flex: 1; padding: 0.6rem; border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg); cursor: pointer; font: inherit; }
+.mode.active { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+
+.threshold-row { display: flex; align-items: center; gap: 0.6rem; }
+.threshold-row select { padding: 0.45rem; font: inherit; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg); }
+
+.primary {
+  padding: 0.7rem 1.3rem; border: none; border-radius: 10px; cursor: pointer;
+  background: var(--accent); color: #fff; font: inherit; font-weight: 600;
+}
+.primary:disabled { opacity: 0.5; cursor: default; }
+.secondary { padding: 0.7rem 1.3rem; border: 1.5px solid var(--border); border-radius: 10px; background: var(--card); cursor: pointer; font: inherit; margin-left: 0.5rem; }
+.note { color: var(--muted); font-size: 0.88rem; }
+.error { color: var(--danger); font-weight: 600; }
+
+/* share slips */
+.slip {
+  border: 2px solid var(--ink); border-radius: 10px; padding: 1rem; margin: 0.9rem 0;
+  background: #fff;
+}
+.slip h4 { margin: 0 0 0.25rem; }
+.slip .share-body { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.95rem; word-break: break-all; margin: 0.5rem 0; white-space: pre-wrap; }
+.slip canvas { display: block; margin: 0.75rem auto; }
+.slip .finder { font-size: 0.85rem; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 0.5rem; margin-top: 0.5rem; }
+.slip .warn { color: var(--danger); font-weight: 600; font-size: 0.85rem; }
+
+#recovered-secret {
+  background: var(--accent-soft); border-radius: 10px; padding: 1rem;
+  white-space: pre-wrap; word-break: break-all; font-family: ui-monospace, Menlo, monospace;
+}
+
+/* print: only slips */
+@media print {
+  body * { visibility: hidden; }
+  #slips, #slips * { visibility: visible; }
+  #split-result, .slip { page-break-inside: avoid; }
+  .slip { border-color: #000; }
+  #print-slips, #clear-split, .hidden { display: none !important; }
+  #slips { display: block !important; }
+}
