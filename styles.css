@@ -1,13 +1,24 @@
-/* Shard — cheerful, simple, Apple-style clarity. */
+/* Shard — house palette (Cideworks design system, decision 2026-12-31).
+   White canvas, neutral ink, Moss accent, Deep Blue links.
+   --accent is the AA-safe moss companion (#2E7A63, 5.15:1 with white);
+   the raw Moss #43AA8B stays a status/fill colour only. */
+
 :root {
-  --bg: #faf9f7;
+  --bg: #ffffff;          /* house canvas: White */
   --card: #ffffff;
-  --ink: #1d1d1f;
-  --muted: #6e6e73;
-  --accent: #0a7d4f;
-  --accent-soft: #e7f4ee;
-  --danger: #c0392b;
-  --border: #e5e3df;
+  --surface: #f6f7f8;     /* house --surface: inputs, wells */
+  --ink: #1f2937;         /* house Ink */
+  --muted: #5b6472;       /* house Muted */
+  --border: #e6e8eb;      /* house Line */
+
+  --moss: #43aa8b;        /* brand Moss — fills/large graphics only */
+  --accent: #2e7a63;      /* Moss text-safe companion (AA) — buttons, focus, active */
+  --accent-soft: #e8f5f0; /* Moss 12% into canvas — active mode, result well */
+  --link: #277da1;        /* house Deep Blue — links, info */
+  --danger: #d92d34;      /* house Cider Red deep — error text (AA 4.8:1) */
+
+  --radius: 1rem;         /* house scale: 16px default */
+  --radius-md: 12px;      /* compact controls */
 }
 * { box-sizing: border-box; }
 body {
@@ -22,11 +33,18 @@ h1 { margin: 0; font-size: 2.2rem; letter-spacing: -0.02em; }
 .tagline { color: var(--muted); max-width: 38em; margin: 0.5rem auto 0; }
 main { max-width: 40em; margin: 0 auto; padding: 1rem; }
 footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 2rem 0 3rem; }
-a { color: var(--accent); }
+a { color: var(--link); }
+a:hover { color: #1f6485; }
+
+/* Visible focus for every interactive control (DS: keyboard navigable). */
+button:focus-visible, a:focus-visible, select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
 
 .paths { display: flex; gap: 1rem; margin: 2rem 0 1rem; }
 .big-path {
-  flex: 1; padding: 1.4rem; border: 1.5px solid var(--border); border-radius: 14px;
+  flex: 1; padding: 1.4rem; border: 1.5px solid var(--border); border-radius: var(--radius);
   background: var(--card); cursor: pointer; text-align: left; font: inherit; color: inherit;
   display: flex; flex-direction: column; gap: 0.25rem;
   transition: border-color .15s, transform .1s;
@@ -36,37 +54,38 @@ a { color: var(--accent); }
 .big-path strong { font-size: 1.35rem; }
 .big-path span { color: var(--muted); }
 
-.screen { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 1.5rem; }
+.screen { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
 .hidden { display: none !important; }
-.back { background: none; border: none; color: var(--accent); cursor: pointer; font: inherit; padding: 0; margin-bottom: 0.75rem; }
+.back { background: none; border: none; color: var(--link); cursor: pointer; font: inherit; padding: 0; margin-bottom: 0.75rem; }
 
 .field { margin: 1.1rem 0; }
 .field > label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
 textarea, input[type="password"] {
   width: 100%; padding: 0.6rem 0.75rem; font: inherit;
-  border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg);
+  border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface);
 }
-textarea:focus, input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+textarea:focus, input:focus { outline: 3px solid var(--accent); outline-offset: 1px; border-color: transparent; }
 
 .mode-toggle { display: flex; gap: 0.5rem; }
-.mode { flex: 1; padding: 0.6rem; border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg); cursor: pointer; font: inherit; }
+.mode { flex: 1; padding: 0.6rem; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface); cursor: pointer; font: inherit; }
 .mode.active { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
 
 .threshold-row { display: flex; align-items: center; gap: 0.6rem; }
-.threshold-row select { padding: 0.45rem; font: inherit; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg); }
+.threshold-row select { padding: 0.45rem; font: inherit; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
 
 .primary {
-  padding: 0.7rem 1.3rem; border: none; border-radius: 10px; cursor: pointer;
+  padding: 0.7rem 1.3rem; border: none; border-radius: var(--radius-md); cursor: pointer;
   background: var(--accent); color: #fff; font: inherit; font-weight: 600;
 }
-.primary:disabled { opacity: 0.5; cursor: default; }
-.secondary { padding: 0.7rem 1.3rem; border: 1.5px solid var(--border); border-radius: 10px; background: var(--card); cursor: pointer; font: inherit; margin-left: 0.5rem; }
+.primary:disabled { opacity: 0.5; cursor: default; pointer-events: none; }
+.secondary { padding: 0.7rem 1.3rem; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--card); cursor: pointer; font: inherit; margin-left: 0.5rem; }
+.secondary:hover { border-color: var(--ink); }
 .note { color: var(--muted); font-size: 0.88rem; }
 .error { color: var(--danger); font-weight: 600; }
 
 /* share slips */
 .slip {
-  border: 2px solid var(--ink); border-radius: 10px; padding: 1rem; margin: 0.9rem 0;
+  border: 2px solid var(--ink); border-radius: var(--radius-md); padding: 1rem; margin: 0.9rem 0;
   background: #fff;
 }
 .slip h4 { margin: 0 0 0.25rem; }
@@ -76,7 +95,7 @@ textarea:focus, input:focus { outline: 2px solid var(--accent); border-color: tr
 .slip .warn { color: var(--danger); font-weight: 600; font-size: 0.85rem; }
 
 #recovered-secret {
-  background: var(--accent-soft); border-radius: 10px; padding: 1rem;
+  background: var(--accent-soft); border-radius: var(--radius-md); padding: 1rem;
   white-space: pre-wrap; word-break: break-all; font-family: ui-monospace, Menlo, monospace;
 }
 
