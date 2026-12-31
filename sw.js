@@ -1,5 +1,6 @@
 // Cache-on-first-load so the tool works offline after the first visit.
-const CACHE = "shard-v1";
+// Bump CACHE whenever any asset changes (styles.css is not content-hashed).
+const CACHE = "shard-v2";
 const ASSETS = [
   "./", "index.html", "verify.html", "styles.css",
   "app.js", "counter.js", "crypto.js", "format.js", "slip39.js", "bip39.js",
